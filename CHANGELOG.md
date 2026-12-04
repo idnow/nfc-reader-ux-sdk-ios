@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.6.0] - 2026-12-04
+### Added
+- SwiftUI integration: new `NFCReaderUXSwiftUI` product, with `NFCReaderUXView` and the `nfcReaderUX(isPresented:sessionConfiguration:translation:eventListener:onResult:)` modifier
+- `NFCReaderUXUIKit` product for UIKit integrations
+- Introduces `NFCSessionConfiguration.showQuittingFlow` to control what happens when the user leaves the flow (close button). When disabled, the flow is immediately finished with `NFCUxError.aborted(reason: nil)` instead of showing the quitting flow
+- Introduces `NFCSessionConfiguration.showBrandHeader` and `NFCSessionConfiguration.showBrandFooter` config params to hide the IDnow logo in the header and the IDnow branding footer.
+
+### Changed
+- Update `Sunflower` to 2.3.2
+- Update NFCReader to 1.6.0
+- **Breaking:** `ReaderError.mandatoryFileMissing(dataGroup:)` is replaced by `ReaderError.unrecoverable(reason:dataGroup:)` and `NFCUxReaderErrorReport.readingMandatoryFileMissing(dataGroup:statusWord:)` by `readingUnrecoverable(reason:dataGroup:statusWord:)`. The new `reason` is `ReaderError.UnrecoverableReason` (`mandatoryFileMissing`, `mandatoryAccessDenied`, `mandatoryUnparsable` or `mandatoryUnreadable`) in `ReaderError`, and its name as a String (`MANDATORY_FILE_MISSING`, …) in the report
+- **Breaking:** `ReaderError.unrecoverable` (without associated values) is replaced by `ReaderError.internal(cause:)`, aligned with Android. `ReaderError.InternalCause` is `network` (server error), `abortFailed` (no reason could be retrieved for the error that ended the flow) or `missingConfiguration` (iOS only, the session configuration was missing)
+- An unreadable `EF.SOD` now ends the flow with `ReaderError.unrecoverable(reason:dataGroup:)` instead of a retryable error
+- **Breaking:** `NFCUxError.aborted(reason:)` now carries an optional `NFCAbortReason?`, `nil` when the quitting flow is disabled
+- The screens are rewritten in SwiftUI with SunflowerSwiftUI. The UIKit product keeps the same `NFCReadingUX.startNFCReading(...)` API and hosts the SwiftUI flow in a `UIHostingController`
+- **Breaking:** the theme of the flow is now configured with `SunflowerSwiftUI` (`IDnowDesignSystem.shared.setup(primitives:)`), including for UIKit integrations. A theme set up with `SunflowerUIKit` is no longer applied
+- `NFCReaderUXLibrary` is kept as a legacy alias of `NFCReaderUXUIKit`
+- **Breaking:** `NFCTranslations.errorReadTipRemoveCase()` becomes `errorReadTipRemoveCase(documentType:)`, with a dedicated default copy for passports
+- Updated default copy of `NFCTranslations.readingRequestPresentId()`, `tutorialTitleDocument()` and `tutorialTitlePassport()`
+### Removed
+- **Breaking:** `NFCTranslations.tutorialTipWaitBeforePlacingDoc()`, the tip is no longer displayed
+
 ## [1.5.1] - 2026-11-26
 ### Changed
 - Update Sunflower to 2.3.1
